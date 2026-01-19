@@ -8,10 +8,17 @@ router.get("/", async (req, res) => {
   const sql = "select * from news";
   try {
     const result = await db.query(sql);
-    res.json({
-      success: true,
-      data: result[0],
-    });
+    if (result[0].length == 0) {
+      res.json({
+        success: false,
+        message: "-- No Data --",
+      });
+    } else {
+      res.json({
+        success: true,
+        data: result[0],
+      });
+    }
   } catch (error) {
     res.json({
       success: false,
@@ -30,7 +37,7 @@ router.get("/:id", async (req, res) => {
     if (result[0].length == 0) {
       res.json({
         success: false,
-        message: "No Data",
+        message: "-- No Data --",
       });
     } else {
       res.json({
@@ -75,12 +82,14 @@ router.delete("/:id", async (req, res) => {
   const sql = `delete from news where id = ${id}`;
   try {
     const result = await db.query(sql);
-    if (result.affectedRows > 0) {
+    if (result[0].affectedRows > 0) {
       res.json({
         success: true,
       });
     } else {
-      throw new Error("Delete not OK");
+      res.json({
+        success: false,
+      });
     }
   } catch (error) {
     res.json({
@@ -98,12 +107,14 @@ router.put("/:id", async (req, res) => {
   const sql = `update news set title = '${title}', detail = '${detail}' where id = ${id}`;
   try {
     const result = await db.query(sql);
-    if (result) {
+    if (result[0].affectedRows != 0) {
       res.json({
         success: true,
       });
     } else {
-      throw new Error("Update not OK");
+      res.json({
+        success: false,
+      });
     }
   } catch (error) {
     res.json({
